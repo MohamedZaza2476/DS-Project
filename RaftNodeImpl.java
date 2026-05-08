@@ -53,20 +53,23 @@ public class RaftNodeImpl extends UnicastRemoteObject implements RaftNode {
 }
 
     public void startElectionTimer() {
-        new Thread(() -> {
-            while (true) {
-                try {
-                    Thread.sleep(20);
-                    long timeout = 300 + random.nextInt(300);
-                    if (state != State.LEADER) {
-                        if (System.currentTimeMillis() - lastHeartbeatTime > timeout) {
-                            startElection();
-                        }
-                    }
-                } catch (Exception e) {}
-            }
-        }).start();
-    }
+    new Thread(() -> {
+        System.out.println("Node " + myId + " election timer started...");
+        while (true) {
+            try {
+                Thread.sleep(50);
+
+                long now = System.currentTimeMillis();
+                int timeout = 150 + random.nextInt(150);
+
+                if (state != State.LEADER && (now - lastHeartbeatTime) > timeout) {
+                    startElection();
+                }
+
+            } catch (Exception e) {}
+        }
+    }).start();
+}
 
     private synchronized void startElection() {
         if (state == State.LEADER) return;
@@ -95,6 +98,8 @@ public class RaftNodeImpl extends UnicastRemoteObject implements RaftNode {
                 } catch (RemoteException e) {}
             });
         }
+        System.out.println(">>> Node " + myId + " timeout! Starting Election for Term " + (currentTerm + 1));
+        System.out.println("Node " + myId + " state: " + state);
     }
 
     private synchronized void checkAndBecomeLeader(int electionTerm) {
@@ -107,6 +112,7 @@ public class RaftNodeImpl extends UnicastRemoteObject implements RaftNode {
         currentTerm = newTerm;
         state = State.FOLLOWER;
         votedFor = -1;
+        System.out.println("Node " + myId + " state: " + state);
     }
 
     @Override
@@ -139,6 +145,8 @@ public class RaftNodeImpl extends UnicastRemoteObject implements RaftNode {
                 try { Thread.sleep(50); } catch (InterruptedException e) {}
             }
         }).start();
+        System.out.println("Node " + myId + " became LEADER");
+        System.out.println("Node " + myId + " state: " + state);
     }
 
     @Override

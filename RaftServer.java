@@ -15,9 +15,9 @@ public class RaftServer {
         Naming.rebind("rmi://localhost:" + port + "/RaftNode" + nodeId, node);
         System.out.println("Node " + nodeId + " registered on port " + port);
 
-        node.connectToPeers();
-
-        node.startElectionTimer();
+       node.connectToPeers();
+Thread.sleep(3000);
+node.startElectionTimer();
 
         System.out.println("Node " + nodeId + " ready!");
     }
